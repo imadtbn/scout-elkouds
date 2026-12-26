@@ -10,7 +10,7 @@ class ExternalLinkDiscoveryTest(unittest.TestCase):
             (root / "index.html").write_text(
                 '<a href="https://example.com/path">A</a>'
                 '<a href="https://example.com/path#section">B</a>'
-                '<a href="/about.html">Internal</a>'
+                '<a href="/scout-elkouds/about.html">Internal project-root URL</a>'
                 '<a href="https://imadtbn.github.io/scout-elkouds/about.html">Same project</a>'
                 '<a href="https://imadtbn.github.io/dz_portal/">Other Pages project</a>'
                 '<a href="https://imadtbn.github.io/meteo-dz/">Another Pages project</a>'
