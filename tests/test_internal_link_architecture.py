@@ -91,6 +91,34 @@ class InternalLinkArchitectureTest(unittest.TestCase):
             "Activity/news pages without contextual incoming links: " + ", ".join(missing),
         )
 
+    def test_activity_and_news_pages_are_reachable_within_two_clicks(self):
+        pages = indexable_html_pages()
+        distances = {"index.html": 0}
+        frontier = ["index.html"]
+
+        while frontier:
+            source = frontier.pop(0)
+            depth = distances[source]
+            if depth >= 2:
+                continue
+            for anchor in pages[source].find_all("a", href=True):
+                target = internal_target(source, anchor["href"])
+                if target in pages and target not in distances:
+                    distances[target] = depth + 1
+                    frontier.append(target)
+
+        too_deep = sorted(
+            path
+            for path in pages
+            if path.startswith(("activities/", "news/"))
+            and distances.get(path, 99) > 2
+        )
+        self.assertEqual(
+            too_deep,
+            [],
+            "Activity/news pages more than two clicks from the homepage: " + ", ".join(too_deep),
+        )
+
     def test_html_sitemap_links_to_every_indexable_page(self):
         pages = set(indexable_html_pages())
         soup = BeautifulSoup((ROOT / "sitemap.html").read_text(encoding="utf-8"), "html.parser")
