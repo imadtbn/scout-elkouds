@@ -1,0 +1,37 @@
+name: External Link Health Audit
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "23 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  external-link-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run external link audit
+        run: |
+          python scripts/check_external_links.py --root . --site-url https://imadtbn.github.io/scout-elkouds/ --timeout 15 --workers 10 --json link-health-report.json --markdown link-health-report.md
+      - name: Upload link audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: external-link-health-report
+          path: |
+            link-health-report.json
+            link-health-report.md
+          if-no-files-found: error
+          retention-days: 30
