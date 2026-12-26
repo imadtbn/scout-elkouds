@@ -32,6 +32,9 @@ class RedirectTracker(HTTPRedirectHandler):
 
 def discover_links(root: Path, site_url: str):
     site = urlparse(site_url)
+    site_path = site.path or "/"
+    site_scope = site_path if site_path.endswith("/") else site_path + "/"
+    site_host = (site.hostname or "").lower()
     found = {}
     for path in sorted(root.rglob("*.html")):
         if any(part in {".git", ".venv", "node_modules"} for part in path.parts):
@@ -48,7 +51,16 @@ def discover_links(root: Path, site_url: str):
             parsed = urlparse(absolute)
             if parsed.scheme.lower() not in {"http", "https"} or not parsed.netloc:
                 continue
-            if parsed.hostname and parsed.hostname.lower() == (site.hostname or "").lower():
+            # GitHub Pages can host multiple projects on one hostname.
+            # Treat a URL as internal only when it belongs to this site's
+            # project path, not merely because its hostname matches.
+            same_host = (parsed.hostname or "").lower() == site_host
+            path = parsed.path or "/"
+            inside_site_path = (
+                path == site_path.rstrip("/")
+                or path.startswith(site_scope)
+            )
+            if same_host and inside_site_path:
                 continue
             clean = parsed._replace(fragment="").geturl()
             found.setdefault(clean, set()).add(source)

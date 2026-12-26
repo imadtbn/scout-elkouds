@@ -11,14 +11,23 @@ class ExternalLinkDiscoveryTest(unittest.TestCase):
                 '<a href="https://example.com/path">A</a>'
                 '<a href="https://example.com/path#section">B</a>'
                 '<a href="/about.html">Internal</a>'
+                '<a href="https://imadtbn.github.io/scout-elkouds/about.html">Same project</a>'
+                '<a href="https://imadtbn.github.io/dz_portal/">Other Pages project</a>'
+                '<a href="https://imadtbn.github.io/meteo-dz/">Another Pages project</a>'
                 '<a href="mailto:test@example.com">Mail</a>'
                 '<a href="tel:+213123456789">Phone</a>',
                 encoding="utf-8",
             )
             links = discover_links(root, "https://imadtbn.github.io/scout-elkouds/")
-            self.assertEqual(len(links), 1)
-            self.assertEqual(links[0]["url"], "https://example.com/path")
-            self.assertEqual(links[0]["sources"], "index.html")
+            self.assertEqual(len(links), 3)
+            urls = {item["url"] for item in links}
+            self.assertEqual(urls, {
+                "https://example.com/path",
+                "https://imadtbn.github.io/dz_portal/",
+                "https://imadtbn.github.io/meteo-dz/",
+            })
+            example = next(item for item in links if item["url"] == "https://example.com/path")
+            self.assertEqual(example["sources"], "index.html")
 
     def test_markdown_report_includes_redirect_category_and_final_url(self):
         report = render_markdown([{
