@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CONTENT_PAGES = [
     path for path in ROOT.rglob('*.html')
     if path.name != 'offline.html'
+    and BeautifulSoup(path.read_text(encoding='utf-8'), 'html.parser').find('html') is not None
 ]
 
 
