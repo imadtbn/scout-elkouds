@@ -63,7 +63,13 @@ class InternalLinkArchitectureTest(unittest.TestCase):
             if target:
                 listed.add(target)
         missing = sorted(pages - listed)
+        unexpected = sorted(listed - pages)
         self.assertEqual(missing, [], "Indexable pages missing from sitemap.xml: " + ", ".join(missing))
+        self.assertEqual(
+            unexpected,
+            [],
+            "Non-indexable or unknown URLs listed in sitemap.xml: " + ", ".join(unexpected),
+        )
 
     def test_html_sitemap_links_to_every_indexable_page(self):
         pages = set(indexable_html_pages())
