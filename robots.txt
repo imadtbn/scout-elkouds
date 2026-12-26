@@ -1,11 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /assets/data/
-Disallow: /search.html
 
-User-agent: Googlebot-Image
-Allow: /assets/images/
+# Allow Google and other search engines to fetch JSON data used to render page content.
+# Keep search.html crawlable so crawlers can read its noindex directive.
 
 Sitemap: https://imadtbn.github.io/scout-elkouds/sitemap.xml
-Host: https://imadtbn.github.io/scout-elkouds/
-Crawl-delay: 2
